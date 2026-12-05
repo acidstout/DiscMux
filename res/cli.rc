@@ -1,0 +1,7 @@
+#include <windows.h>
+
+1 ICON "discmux.ico"
+
+#define VI_DESCRIPTION "DiscMux - DVD/Blu-ray to MKV (command line)"
+#define VI_FILENAME    "discmux.exe"
+#include "version.rc"

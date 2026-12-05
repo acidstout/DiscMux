@@ -1,0 +1,24 @@
+#include <windows.h>
+
+1 ICON "discmux.ico"
+1 RT_MANIFEST "app.manifest"
+
+#define VI_DESCRIPTION "DiscMux - DVD/Blu-ray to MKV"
+#define VI_FILENAME    "DiscMuxGUI.exe"
+#include "version.rc"
+
+/* About box; texts are set at run time (German or English) */
+#define IDD_ABOUT 100
+IDD_ABOUT DIALOGEX 0, 0, 236, 118
+STYLE DS_MODALFRAME | DS_CENTER | DS_SHELLFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "DiscMux"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+    CONTROL         "", 200, "Static", SS_ICON | SS_CENTERIMAGE, 12, 12, 44, 44
+    LTEXT           "DiscMux", 201, 66, 10, 160, 16, SS_NOPREFIX
+    LTEXT           "", 202, 66, 28, 160, 10, SS_NOPREFIX
+    LTEXT           "", 203, 66, 40, 160, 10, SS_NOPREFIX
+    LTEXT           "", 204, 66, 56, 160, 10, SS_NOPREFIX
+    LTEXT           "", 205, 66, 70, 160, 20, SS_NOPREFIX
+    DEFPUSHBUTTON   "OK", IDOK, 176, 96, 50, 14
+END
