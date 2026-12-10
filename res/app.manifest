@@ -3,7 +3,7 @@
   <assemblyIdentity
       type="win32"
       name="DiscMux.GUI"
-      version="0.1.0.0"
+      version="1.0.0.0"
       processorArchitecture="*"/>
   <description>DiscMux - DVD/Blu-ray to MKV</description>
   <dependency>

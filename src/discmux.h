@@ -15,6 +15,7 @@ source_kind detect_source(const char *path_utf8, char *norm, size_t normsz);
 int  path_exists_utf8(const char *path_utf8);
 int  remove_utf8(const char *path_utf8);
 char *utf16_to_utf8(const wchar_t *w);
+wchar_t *utf8_to_utf16(const char *s);   /* malloc'd; NULL on error */
 
 /* bd_info.c / dvd_info.c */
 int bd_info(const char *path, int min_seconds, int verbose);

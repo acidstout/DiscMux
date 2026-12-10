@@ -787,12 +787,13 @@ int dvd_save(const char *path, const char *out, int title_no, int min_seconds,
         goto done;
     }
 
-    int read_ok;
-    if (dvd_count_scrambled(dvd, (int)pick.vtsn, &read_ok) > 0) {
-        dm_log(L("Disc ist CSS-verschlüsselt und nicht lesbar (%s)\n",
-                 "Disc is CSS-encrypted and cannot be read (%s)\n"),
-               st.css_missing ? L("libdvdcss-2.dll fehlt", "libdvdcss-2.dll missing")
-                              : L("libdvdcss scheiterte", "libdvdcss failed"));
+    dvd_css css;
+    char prot[160];
+    dvd_css_check(dvd, vmg, path, &css);
+    dvd_css_describe(&css, &st, prot, sizeof prot);
+    if (css.present == 1) dm_log("%s\n", prot);
+    if (css.present == 1 && css.decrypted == 0) {
+        dm_log(L("Die Disc ist so nicht lesbar.\n", "The disc cannot be read like this.\n"));
         goto done;
     }
 

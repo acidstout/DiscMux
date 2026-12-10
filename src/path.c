@@ -14,7 +14,7 @@ char *utf16_to_utf8(const wchar_t *w)
     return s;
 }
 
-static wchar_t *utf8_to_utf16(const char *s)
+wchar_t *utf8_to_utf16(const char *s)
 {
     int n = MultiByteToWideChar(CP_UTF8, 0, s, -1, NULL, 0);
     if (n <= 0) return NULL;

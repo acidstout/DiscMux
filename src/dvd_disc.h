@@ -12,8 +12,13 @@
 typedef struct {
     int verbose;
     int css_missing;
-    int css_loaded;
 } dvd_log_state;
+
+/* dvd_css.c: CSS protection from the drive and from raw sectors.
+   present/decrypted: 1 yes, 0 no, -1 unknown */
+typedef struct { int present, decrypted; } dvd_css;
+void dvd_css_check(dvd_reader_t *dvd, const ifo_handle_t *vmg, const char *path, dvd_css *out);
+void dvd_css_describe(const dvd_css *c, const dvd_log_state *st, char *buf, size_t sz);
 
 dvd_reader_t *dvd_open_logged(const char *path, dvd_log_state *st);
 
@@ -22,8 +27,6 @@ dvd_reader_t *dvd_open_logged(const char *path, dvd_log_state *st);
 int dvd_pgc_first_use(const ttu_t *ttu, unsigned p);
 unsigned dvd_title_seconds(const ifo_handle_t *vts, const ttu_t *ttu, const pgc_t **first);
 
-/* Number of still-scrambled sectors among the first 16 of a title set */
-int dvd_count_scrambled(dvd_reader_t *dvd, int vts, int *read_ok);
 
 /* Tracks of a title in the order of dm_tracks / dm_scan / 'info -v':
    [0] video, then the enabled audio streams, then the enabled subtitle

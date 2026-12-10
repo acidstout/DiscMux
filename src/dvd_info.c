@@ -19,9 +19,6 @@ static void log_cb(void *priv, dvd_logger_level_t lvl, const char *fmt, va_list 
     char msg[512];
     vsnprintf(msg, sizeof msg, fmt, ap);
 
-    if (strstr(msg, "libdvdcss")) {
-        if (strstr(msg, "Using") || strstr(msg, "version")) st->css_loaded = 1;
-    }
     if (strstr(msg, "Encrypted DVD support unavailable")) st->css_missing = 1;
 
     if (st->verbose || lvl == DVD_LOGGER_LEVEL_ERROR)
@@ -122,27 +119,6 @@ void dvd_track_describe(const ifo_handle_t *vts, const dvd_trk_ref *r, dm_track 
     }
 }
 
-/* CSS-scrambled sectors carry scrambling-control bits in the PES header at
-   offset 0x14; libdvdcss clears them after unscrambling. A sector that still
-   has them set was read without successful decryption. */
-int dvd_count_scrambled(dvd_reader_t *dvd, int vts, int *read_ok)
-{
-    dvd_file_t *f = DVDOpenFile(dvd, vts, DVD_READ_TITLE_VOBS);
-    *read_ok = 0;
-    if (!f) return 0;
-
-    unsigned char buf[DVD_VIDEO_LB_LEN * 16];
-    ssize_t n = DVDReadBlocks(f, 0, 16, buf);
-    DVDCloseFile(f);
-    if (n <= 0) return 0;
-
-    *read_ok = 1;
-    int scrambled = 0;
-    for (ssize_t i = 0; i < n; i++)
-        if (buf[i * DVD_VIDEO_LB_LEN + 0x14] & 0x30) scrambled++;
-    return scrambled;
-}
-
 /* Is chapter p the first one of the title to use its PGC? A title lists each
    PGC once (save, size, duration all count it once), wherever it repeats. */
 int dvd_pgc_first_use(const ttu_t *ttu, unsigned p)
@@ -197,15 +173,11 @@ int dvd_info(const char *path, int min_seconds, int verbose)
     tt_srpt_t *tt = vmg->tt_srpt;
     ifo_handle_t *vts_cache[100] = { 0 };
 
-    /* CSS check on the title set of the first title */
-    int read_ok = 0;
-    int scr = tt->nr_of_srpts ? dvd_count_scrambled(dvd, tt->title[0].title_set_nr, &read_ok) : 0;
-    printf("CSS         ");
-    if (!read_ok) puts("unbekannt - Video-Sektoren nicht lesbar");
-    else if (scr) printf("ja - NICHT entschluesselt (%s)\n",
-                         st.css_missing ? "libdvdcss-2.dll fehlt" : "libdvdcss scheiterte");
-    else if (st.css_loaded) puts("lesbar (libdvdcss aktiv)");
-    else puts("keins / lesbar");
+    dvd_css css;
+    char prot[160];
+    dvd_css_check(dvd, vmg, path, &css);
+    dvd_css_describe(&css, &st, prot, sizeof prot);
+    printf("CSS         %s\n", prot + 5);   /* without the "CSS: " prefix */
 
     printf("\n%u Titel insgesamt, angezeigt ab %d s:\n\n", tt->nr_of_srpts, min_seconds);
     puts("  Nr  VTS     Dauer  Kap  Winkel  Video / Audio / Untertitel");

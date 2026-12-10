@@ -4,6 +4,8 @@ Freies Programm für Windows, das DVDs und Blu-rays als MKV sichert – mit Ober
 (`DiscMuxGUI.exe`) und als Kommandozeilenprogramm (`discmux.exe`).
 Copyright © 2026 Rekow IT. Lizenz: GPL-3.0-or-later.
 
+![Screenshot](screenshot.png)
+
 ## Aufbau
 
 | Schicht | Bibliothek | Lizenz |
@@ -185,13 +187,3 @@ MPEG-PS (Demuxer `mpeg`) und schreibt Matroska mit Stream-Copy. Verzahnte Zellen
 - Am Titelende kann ffmpeg beim Dekodieren eine DTS-Warnung ausgeben, wenn die
   letzten Bilder auf der Disc selbst so liegen (geprüft: identisch beim direkten
   Lesen über ffmpegs `bluray:`).
-
-## Phasen
-
-- **Phase 0**: Build-Gerüst, `discmux info` (Bibliotheken, Disc-Status, Titelliste).
-- **Phase 1**: DVD-Titel als MKV sichern (Zellen, NAV-Zeitachse, Kapitel, VobSub, LPCM).
-- **Phase 2**: Blu-ray-Titel als MKV sichern (Playlists, Duplikate, Kapitel, Spurnamen).
-- **Phase 3**: Win32-Oberfläche (Titel- und Spurwahl, mehrere Titel, Fortschritt, Abbrechen,
-  DE/EN, Dunkelmodus); `--tracks` für die Kommandozeile.
-- Danach: Einstellungen (Sprache, Darstellung), Über-Dialog, Icon, Versionsressourcen,
-  defekte Sektoren überspringen (`--skip-errors`).

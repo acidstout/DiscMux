@@ -121,19 +121,10 @@ static int scan_dvd(const char *path, dm_disc *out)
         snprintf(out->name, sizeof out->name, "%s", volid);
 
     const tt_srpt_t *tt = vmg->tt_srpt;
-    int read_ok = 0;
-    int scr = tt->nr_of_srpts ? dvd_count_scrambled(dvd, tt->title[0].title_set_nr, &read_ok) : 0;
-    if (!read_ok) snprintf(out->protection, sizeof out->protection, "%s",
-                           L("CSS: unbekannt (nicht lesbar)", "CSS: unknown (not readable)"));
-    else if (scr) {
-        snprintf(out->protection, sizeof out->protection, "CSS: %s",
-                 st.css_missing ? L("libdvdcss-2.dll fehlt", "libdvdcss-2.dll missing")
-                                : L("nicht entschlüsselt", "not decrypted"));
-        out->locked = 1;
-    } else if (st.css_loaded)
-        snprintf(out->protection, sizeof out->protection, "%s", L("CSS: lesbar (libdvdcss)", "CSS: readable (libdvdcss)"));
-    else
-        snprintf(out->protection, sizeof out->protection, "%s", L("CSS: keins", "CSS: none"));
+    dvd_css css;
+    dvd_css_check(dvd, vmg, path, &css);
+    dvd_css_describe(&css, &st, out->protection, sizeof out->protection);
+    out->locked = css.present == 1 && css.decrypted == 0;
 
     out->titles = calloc(tt->nr_of_srpts ? tt->nr_of_srpts : 1, sizeof *out->titles);
     if (!out->titles) goto done;
